@@ -1,7 +1,7 @@
 # StreamerDeck
 Leanback front end for Moonlight game streaming software, fully controller compatible.
 
-<img width="720" height="480" alt="StreamerDeck_hero_9M" src="https://github.com/user-attachments/assets/a30c5507-a4e6-4846-b33e-aaed2784aaea" />
+<img width="360" height="240" alt="StreamerDeck_hero_2M" src="https://github.com/user-attachments/assets/7285c8f0-968f-468b-9e4e-c0ded980a8a1" />
 
 
 ---
