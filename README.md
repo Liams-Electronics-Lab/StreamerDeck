@@ -1,3 +1,10 @@
+<p align="center">
+  <img width="1431" height="799" alt="autumn-splash" src="https://github.com/user-attachments/assets/c9d0ccc9-a4de-4ad4-a126-393f995d397d" />
+</p>
+
+
+
+
 # StreamerDeck
 Leanback front end for Moonlight game streaming software, fully controller compatible.
 
