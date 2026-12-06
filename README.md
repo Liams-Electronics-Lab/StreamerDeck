@@ -195,6 +195,9 @@ Choose a background (Drift, Silk, Aurora, Facets or Static), a colour scheme (Wi
 
 <img width="1920" height="1080" alt="24-settings-appearance-page" src="https://github.com/user-attachments/assets/93ce2211-2e8e-483e-aaab-9a4fbd5b6be4" />
 
+<img width="1956" height="2220" alt="contact-sheet-screenshots" src="https://github.com/user-attachments/assets/8a67f9d7-b281-4bde-bde5-5b74a6e7a972" />
+
+
 With **Custom**, pick your own colours.
 
 <img width="1920" height="1080" alt="25-picker" src="https://github.com/user-attachments/assets/e1dff3d7-96c0-4809-afc4-56d0511696cb" />
