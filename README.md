@@ -247,6 +247,63 @@ To restore the Game Bar setting before removing StreamerDeck, type:
 StreamerDeck.exe first-run undo
 ```
 
----
+## Building from source
 
-StreamerDeck is free software under the GNU GPLv3. It is based on Stream Machine by JMS1717 (MIT licence). Moonlight, Apollo, Sunshine and ViGEmBus belong to their respective authors.
+### Requirements
+
+* Windows 10 version 2004 (build 19041) or newer, 64 bit
+* [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+* Windows PowerShell 5.1 or newer
+
+### Get the dependency installers
+
+The portable package bundles two installers that StreamerDeck runs on first start. Put them in a `redist\` folder in the project root:
+
+* `MoonlightSetup-6.2.0.exe`
+* `ViGEmBus*.exe` (version 1.22.0) and its licence file
+
+Copy both from the `redist\` folder of the latest release zip, or download Moonlight directly:
+
+```powershell
+New-Item -ItemType Directory -Force redist | Out-Null
+Invoke-WebRequest https://github.com/moonlight-stream/moonlight-qt/releases/download/v6.2.0/MoonlightSetup-6.2.0.exe -OutFile redist\MoonlightSetup-6.2.0.exe
+```
+
+The ViGEmBus installer is on the [ViGEmBus releases page](https://github.com/nefarius/ViGEmBus/releases).
+
+### Build and run
+
+From the project root:
+
+```powershell
+dotnet build src -c Release
+```
+
+The build output is in `src\StreamerDeck.App\bin\Release\net8.0-windows10.0.19041.0\`. Start `StreamerDeck.exe` from there to try it. Settings and logs are written to a `data\` folder beside the exe.
+
+### Build the portable version
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package.ps1
+```
+
+`package.ps1` publishes a self contained, single file win-x64 build (no .NET install needed on the target PC) into `dist\`:
+
+```
+dist\
+  StreamerDeck.exe
+  redist\
+    MoonlightSetup-6.2.0.exe
+    ViGEmBus*.exe, ViGEmBus_LICENSE.txt
+  LICENSE, LICENSE-MIT.txt, NOTICES.txt, README.md
+```
+
+The script stops with `missing in redist: ...` if either installer is absent.
+
+On first start StreamerDeck turns off "controller opens Game Bar" for the current user and installs ViGEmBus and Moonlight from `redist\` when they are missing (one Windows prompt). `StreamerDeck.exe first-run undo` reverts the Game Bar change.
+
+### Licence
+
+StreamerDeck is GNU GPLv3. It is based on [Stream Machine](https://github.com/JMS1717/stream-machine) by JMS1717 (MIT); the original notice is kept in `LICENSE-MIT.txt`. Third party licences are listed in `NOTICES.txt`.
+
+---
