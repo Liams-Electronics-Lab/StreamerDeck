@@ -24,7 +24,8 @@ Leanback front end for Moonlight game streaming software, fully controller compa
 7. Managing Hosts
 8. Settings
 9. Switching Off
-10. If Something Goes Wrong
+10. Setting Up Host Sleep and Shut Down (SSH)
+11. If Something Goes Wrong
 
 ---
 
@@ -151,7 +152,7 @@ Each choice must be pressed twice. This guards against accidents.
 
 <img width="1920" height="1080" alt="18-bar-power" src="https://github.com/user-attachments/assets/b519339f-da1e-4e63-a0ff-1f963ebe9b7c" />
 
-NOTE: Shut down host and Sleep host use SSH. Key based login must be set up first.
+NOTE: Shut down host and Sleep host use SSH. Key based login must be set up first. See section 10.
 
 ## 7. Managing Hosts
 
@@ -182,7 +183,7 @@ Choose the streaming client, resolution, frame rate, bitrate and video codec. De
 
 <img width="1920" height="1080" alt="21-settings-stream-end" src="https://github.com/user-attachments/assets/e0538cc7-5d88-4ff3-9db0-93c0039c1fc1" />
 
-NOTE: A Windows host needs hibernation off to sleep. Run `powercfg /h off` on it.
+NOTE: A Windows host needs hibernation off to sleep. Run `powercfg /h off` on it. Sleeping the host also needs SSH key login (see section 10).
 
 ### App
 
@@ -198,16 +199,70 @@ Choose the output device, turn UI sounds and background music on or off, and set
 
 ### Appearance
 
-Choose a background (Drift, Silk, Aurora, Facets or Static), a colour scheme (Winter, Autumn, Spring, Summer or Custom) and the mouse cursor.
+Appearance sets the colours of StreamerDeck, the moving background and the mouse cursor. Changes show at once, so you can watch the screen behind the menu while you choose.
 
 <img width="1920" height="1080" alt="24-settings-appearance-page" src="https://github.com/user-attachments/assets/93ce2211-2e8e-483e-aaab-9a4fbd5b6be4" />
 
+#### Colour schemes
+
+A colour scheme sets the look of the whole program. Pick one on the **Colour scheme** row with left and right.
+
+| Scheme | Look |
+|---|---|
+| Winter | Violet with a teal glow. This is the default. |
+| Autumn | Orange and red on a warm black. |
+| Spring | Pink and turquoise. |
+| Summer | Fresh green with a little yellow. |
+| Custom | Your own colours (see below). |
+
+A scheme colours the moving background, the logo on the start up screen, the selected tile and its glow, the bar that opens over a stream, the connecting screen and the mouse mode pill. Warning buttons stay red, and text stays grey and white in every scheme, so it is always easy to read.
+
 <img width="1956" height="2220" alt="contact-sheet-screenshots" src="https://github.com/user-attachments/assets/8a67f9d7-b281-4bde-bde5-5b74a6e7a972" />
 
+#### Backgrounds
 
-With **Custom**, pick your own colours.
+The **Background** row sets what moves behind the menus.
+
+| Background | Look |
+|---|---|
+| Drift | Soft slanting beams of light with fine dust. This is the default. |
+| Silk | Slow, see through ribbons. |
+| Aurora | Broad veils of light. |
+| Facets | A shimmering mesh of small triangles. |
+| Static | A still picture. Use this if the animation is too busy or your HTPC is slow. |
+
+Backgrounds use the colours of the scheme you picked. The animation only runs while the StreamerDeck screen is open. It stops while you stream, so it never slows a game.
+
+#### Custom colours
+
+Choose **Custom** on the Colour scheme row. Three buttons appear below it:
+
+* **Main colour** sets the main glow and the dark tone of the background.
+* **Second glow** sets the glow in the opposite corner.
+* **Accent** sets the selected tile, labels and the bar.
+
+Press **A** on a button to open the colour picker. The new colour is used when you press **Save**.
 
 <img width="1920" height="1080" alt="25-picker" src="https://github.com/user-attachments/assets/e1dff3d7-96c0-4809-afc4-56d0511696cb" />
+
+| Do this | To |
+|---|---|
+| Left stick, or click and drag with the mouse | Move over the colour wheel |
+| Left and right, or the scroll wheel | Make the colour lighter or darker |
+| Up and down | Move between the wheel, the hex code and Save |
+| A on the hex code | Type a six digit code with the on screen keyboard |
+| A on Save | Keep the colour |
+| B | Cancel and leave the colour as it was |
+
+#### Mouse cursor
+
+If you use a mouse, StreamerDeck draws its own arrow over its screens.
+
+* **Mouse cursor** chooses StreamerDeck or System. System uses your normal Windows cursor.
+* **Size** is Small, Medium, Large (the default) or Extra large.
+* **Cursor colour** follows the scheme: yellow for Winter, turquoise for Autumn, green for Spring and orange for Summer. With Custom you pick it yourself.
+
+With System selected, the size and colour rows are hidden. On the home screen the cursor hides after 3 seconds without mouse movement, or as soon as you use the controller or keyboard, and comes back when you move the mouse.
 
 ### Host Management
 
@@ -235,7 +290,140 @@ Select the power button above the home screen. Choose **Exit app** or **Shut dow
 
 <img width="1920" height="1080" alt="30-power" src="https://github.com/user-attachments/assets/d48daf52-e43b-46a2-b5fe-a3ae90fd1548" />
 
-## 10. If Something Goes Wrong
+## 10. Setting Up Host Sleep and Shut Down (SSH)
+
+StreamerDeck puts the Gaming PC (Remote Host) to sleep or shuts it down by sending it a command over SSH. This is used by:
+
+* **Sleep the host** (Settings, Streaming), which sleeps the Gaming PC 10 seconds after a stream ends
+* **Shut down host** and **Sleep host** in the Power menu of the bar over a stream
+
+Nothing else in StreamerDeck needs SSH. If you do not use these features, skip this section.
+
+SSH has to log in without asking for a password, because StreamerDeck runs it in the background. That means setting up a key once, on both the HTPC (Local) and the Gaming PC (Remote Host).
+
+### Before you start
+
+* The Gaming PC must be on and reachable from the HTPC.
+* Use the same name or address in the steps below as the host shows in StreamerDeck (Settings, Host management). StreamerDeck connects to that exact name.
+* "As administrator" means right click PowerShell and choose Run as administrator.
+
+### Step 1. Check SSH on the HTPC
+
+Windows 10 and 11 include the SSH client. In PowerShell on the HTPC, type:
+
+```powershell
+ssh -V
+```
+
+If it says the command is not found, open Settings, Apps, Optional features, choose Add a feature and install OpenSSH Client. Once these features are in use, **Health** shows an SSH client row, which turns red when `ssh.exe` is missing.
+
+### Step 2. Make a key on the HTPC
+
+In PowerShell on the HTPC:
+
+```powershell
+ssh-keygen -t ed25519
+```
+
+Press Enter at each question, including the two that ask for a passphrase. Leave the passphrase empty, because StreamerDeck cannot type one. This creates two files in `C:\Users\YOU\.ssh\`: `id_ed25519` (private, keep it on this PC) and `id_ed25519.pub` (public, goes to the Gaming PC).
+
+Show the public key so you can copy it:
+
+```powershell
+Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+```
+
+### Step 3. Turn on SSH on the Gaming PC (Windows)
+
+In PowerShell on the Gaming PC, as administrator:
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+Start-Service sshd
+Set-Service -Name sshd -StartupType Automatic
+powercfg /h off
+```
+
+The last line turns off hibernation. Without it, Windows may hibernate when StreamerDeck asks it to sleep.
+
+### Step 4. Give the Gaming PC your key
+
+Which file gets the key depends on the Windows account you will log in as.
+
+**If the account is an administrator** (most home PCs), in PowerShell as administrator on the Gaming PC. Replace the text in quotes with the whole line you copied in step 2:
+
+```powershell
+Add-Content -Path C:\ProgramData\ssh\administrators_authorized_keys -Value "ssh-ed25519 AAAA... you@htpc"
+icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+```
+
+**If the account is a standard user**, in PowerShell as that user:
+
+```powershell
+New-Item -ItemType Directory -Force $env:USERPROFILE\.ssh | Out-Null
+Add-Content -Path $env:USERPROFILE\.ssh\authorized_keys -Value "ssh-ed25519 AAAA... you@htpc"
+```
+
+### Step 5. Log in once by hand from the HTPC
+
+In PowerShell on the HTPC, use the host name or address StreamerDeck uses:
+
+```powershell
+ssh GAMINGPC hostname
+```
+
+The first time, SSH asks whether to trust the host. Type `yes`. It then prints the Gaming PC's name without asking for a password. If it asks for one, the key is not in the right place (see the table at the end of this section).
+
+NOTE: This step matters. StreamerDeck cannot answer the trust question, so the connection fails until you have accepted it once.
+
+If your user names differ, SSH still logs in with the HTPC's Windows user name. Create the file `C:\Users\YOU\.ssh\config` on the HTPC with these lines, using your own names:
+
+```
+Host GAMINGPC
+    User gamer
+    IdentityFile ~/.ssh/id_ed25519
+```
+
+`Host` must match the name in StreamerDeck exactly.
+
+### Step 6. Turn the features on in StreamerDeck
+
+1. Open Settings, then Streaming.
+2. Set **Host system** to Windows or Linux. This picks the right commands.
+3. Turn on **Sleep the host** if you want the Gaming PC to sleep after each stream.
+
+The Power menu in the bar needs no setting. Start a stream, open the bar and use Sleep host or Shut down host.
+
+Test sleep from the HTPC before you rely on it. This puts the Gaming PC to sleep straight away:
+
+```powershell
+ssh GAMINGPC "rundll32.exe powrprof.dll,SetSuspendState 0,1,0"
+```
+
+### If the Gaming PC runs Linux
+
+On the Gaming PC, install the SSH server (for example `sudo apt install openssh-server` on Ubuntu). Then on the HTPC, send your key with:
+
+```powershell
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh USER@GAMINGPC "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+```
+
+Do step 5 and set Host system to Linux. StreamerDeck then runs `systemctl suspend` and `systemctl poweroff`. If Linux asks for a password for these, either allow them without a password for your user, or enter your own command in the **Sleep command** row, for example `ssh GAMINGPC "sudo systemctl suspend"` with a matching sudo rule.
+
+### SSH troubleshooting
+
+| Problem | What to do |
+|---|---|
+| Health shows SSH client in red | Install OpenSSH Client on the HTPC (step 1). |
+| `ssh GAMINGPC hostname` asks for a password | The key is in the wrong place or the file permissions are wrong. For an administrator account, use `administrators_authorized_keys` and run the `icacls` line again. Then restart the service: `Restart-Service sshd`. |
+| It works by hand but not from StreamerDeck | You have not accepted the host trust question (step 5), or the name in StreamerDeck differs from the name you typed. Use the same name in both. |
+| The Gaming PC hibernates instead of sleeping | Run `powercfg /h off` on it (step 3). |
+| The command is refused or times out | Check that the Gaming PC is on, that the `sshd` service is running, and that Windows Firewall allows port 22. |
+| Sleep works but Shut down host does not | The account you log in as needs the right to shut the PC down. Try it with an administrator account. |
+
+To use a different command, such as a script on the Gaming PC, type it in the **Sleep command** row. It runs on the HTPC, so start it with `ssh GAMINGPC "..."` if it must run on the Gaming PC.
+
+## 11. If Something Goes Wrong
 
 | Trouble | Remedy |
 |---|---|
@@ -243,7 +431,7 @@ Select the power button above the home screen. Choose **Exit app** or **Shut dow
 | Guide button does nothing | Check **Health**. The ViGEmBus driver may be missing |
 | Xbox button opens Windows Game Bar | Check **Health**, then run first run setup |
 | No Task Manager on host | Set **Send system keys to the host** to Always or Fullscreen only |
-| Host will not sleep or shut down | Check SSH key login |
+| Host will not sleep or shut down | Check SSH key login (section 10) |
 
 To run first run setup again, open Command Prompt in the StreamerDeck folder and type:
 
@@ -312,6 +500,7 @@ The script stops with `missing in redist: ...` if either installer is absent.
 
 On first start StreamerDeck turns off "controller opens Game Bar" for the current user and installs ViGEmBus and Moonlight from `redist\` when they are missing (one Windows prompt). `StreamerDeck.exe first-run undo` reverts the Game Bar change.
 
+---
 ### Licence
 
 StreamerDeck is GNU GPLv3. It is based on [Stream Machine](https://github.com/JMS1717/stream-machine) by JMS1717 (MIT); the original notice is kept in `LICENSE-MIT.txt`. Third party licences are listed in `NOTICES.txt`.
