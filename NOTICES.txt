@@ -1,0 +1,11 @@
+StreamerDeck: GNU GPLv3, see LICENSE.
+Based on Stream Machine by JMS1717 (MIT), see LICENSE-MIT.txt.
+
+Bundled installers
+Moonlight 6.2.0, GPLv3. Source: https://github.com/moonlight-stream/moonlight-qt/tree/v6.2.0
+ViGEmBus, BSD 3 Clause. Source: https://github.com/nefarius/ViGEmBus
+
+Libraries
+NAudio, MIT. https://github.com/naudio/NAudio
+QRCoder, MIT. https://github.com/codebude/QRCoder
+Nefarius.ViGEm.Client, MIT. https://github.com/nefarius/ViGEm.NET
