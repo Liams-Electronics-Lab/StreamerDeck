@@ -1,0 +1,202 @@
+<Window x:Class="StreamerDeck.App.Overlay.StreamBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:o="clr-namespace:StreamerDeck.App.Overlay"
+        o:LegendText.Devices="{Binding Legend.Devices}"
+        Title="StreamerDeck" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="True" ResizeMode="NoResize"
+        FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="#F4F3FF"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True">
+  <Window.Resources>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <BooleanToVisibilityConverter x:Key="Vis"/>
+    <!-- The bar's purple. Colour themes will replace these two brushes later. -->
+    <LinearGradientBrush x:Key="Pill" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#8A55E8" Offset="0"/>
+      <GradientStop Color="#5B2FB8" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PillLight" Color="#B79BFF"/>
+    <LinearGradientBrush x:Key="Danger" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#FF6B86" Offset="0"/>
+      <GradientStop Color="#D93358" Offset="1"/>
+    </LinearGradientBrush>
+
+    <DataTemplate x:Key="BarButton" DataType="{x:Type o:BarItem}">
+      <Grid x:Name="Slot" Width="104" Height="104" Margin="14,0" VerticalAlignment="Center">
+        <Ellipse x:Name="OnDisc" Fill="#33FFFFFF" Visibility="Collapsed"/>
+        <Ellipse x:Name="SelFill" Fill="#44FFFFFF" Visibility="Collapsed"/>
+        <Ellipse x:Name="SelRing" Stroke="White" StrokeThickness="4" Visibility="Collapsed"/>
+        <TextBlock x:Name="Icon" Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" FontSize="52" Foreground="White"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <!-- Guide: a lighter circle standing a little above and below the pill, with the controller picture on it. -->
+        <Grid x:Name="GuideDisc" Width="150" Height="150" Margin="-23" Visibility="Collapsed">
+          <Ellipse Fill="{DynamicResource PillLight}" Effect="{DynamicResource PillGlow}"/>
+          <Image Source="pack://application:,,,/Assets/navigation.png" Width="92" Height="92" RenderOptions.BitmapScalingMode="HighQuality"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Ellipse x:Name="GuideRing" Stroke="White" StrokeThickness="5" Visibility="Collapsed"/>
+        </Grid>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsGuide}" Value="True">
+          <Setter TargetName="GuideDisc" Property="Visibility" Value="Visible"/>
+          <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+          <Setter TargetName="Slot" Property="Margin" Value="40,0"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsOn}" Value="True">
+          <Setter TargetName="OnDisc" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter TargetName="SelFill" Property="Visibility" Value="Visible"/>
+          <Setter TargetName="SelRing" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsGuide}" Value="True"/>
+            <Condition Binding="{Binding IsSelected}" Value="True"/>
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="GuideRing" Property="Visibility" Value="Visible"/>
+        </MultiDataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PowerRow" DataType="{x:Type o:MenuItem}">
+      <Border x:Name="Row" Height="88" CornerRadius="44" Margin="0,0,0,12" Padding="34,0" Background="#14FFFFFF">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Icons}" FontSize="36" Width="62" VerticalAlignment="Center"/>
+          <TextBlock FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" o:LegendText.Source="{Binding DisplayTitle}"/>
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter TargetName="Row" Property="Background" Value="{StaticResource Danger}"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="OptionRow" DataType="{x:Type o:SettingItem}">
+      <Border x:Name="Row" Height="88" CornerRadius="44" Margin="0,0,0,12" Padding="34,0" Background="#14FFFFFF">
+        <Grid VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <TextBlock Text="&#xE76B;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding ValueLabel}" FontSize="30" FontWeight="SemiBold" MinWidth="180" TextAlignment="Center" VerticalAlignment="Center"/>
+            <TextBlock Text="&#xE76C;" FontFamily="{StaticResource Icons}" FontSize="22" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter TargetName="Row" Property="Background" Value="{DynamicResource Pill}"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="HostKeyTemplate" DataType="{x:Type o:HostKey}">
+      <Border x:Name="Cap" Width="{Binding Width}" Height="76" Margin="0,0,8,8" CornerRadius="14" Background="#16FFFFFF"
+              BorderThickness="3" BorderBrush="Transparent">
+        <TextBlock x:Name="Label" Text="{Binding Text}" FontSize="30" FontWeight="SemiBold" Foreground="#D9D7EE"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsOn}" Value="True">
+          <Setter TargetName="Cap" Property="Background" Value="#88B79BFF"/>
+          <Setter TargetName="Cap" Property="BorderBrush" Value="#F4F3FF"/>
+          <Setter TargetName="Label" Property="Foreground" Value="White"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter TargetName="Cap" Property="Background" Value="{DynamicResource Pill}"/>
+          <Setter TargetName="Label" Property="Foreground" Value="White"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="HostKeyRow">
+      <ItemsControl ItemsSource="{Binding}" ItemTemplate="{StaticResource HostKeyTemplate}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Viewbox Stretch="Uniform">
+    <Grid x:Name="Root" Width="1920" Height="1080">
+      <!-- A faint scrim so the bar reads on a bright stream -->
+      <Rectangle Fill="#55060510"/>
+
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,80,0,0" Visibility="{Binding ShowButtons, Converter={StaticResource Vis}}">
+        <Border Height="112" CornerRadius="56" Padding="34,0" HorizontalAlignment="Center" Background="{DynamicResource Pill}">
+          <Border.Effect><DropShadowEffect Color="Black" BlurRadius="44" ShadowDepth="8" Opacity="0.5"/></Border.Effect>
+          <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource BarButton}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </Border>
+        <TextBlock Text="{Binding Caption}" FontSize="30" FontWeight="SemiBold" Foreground="#EDE8FF" HorizontalAlignment="Center" Margin="0,50,0,0"/>
+      </StackPanel>
+
+      <!-- Dropdown of a long press on Keyboard or Guide, under the button -->
+      <Border Visibility="{Binding MenuOpen, Converter={StaticResource Vis}}" HorizontalAlignment="Center" VerticalAlignment="Top"
+              Margin="0,210,0,0" MinWidth="300" CornerRadius="34" Background="{DynamicResource BarPanel}" BorderBrush="{DynamicResource AccentBorder}" BorderThickness="2" Padding="14">
+        <Border.RenderTransform><TranslateTransform X="{Binding MenuOffset}"/></Border.RenderTransform>
+        <Border Height="72" CornerRadius="36" Background="{DynamicResource Pill}" Opacity="{Binding MenuOpacity}">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="30,0">
+            <TextBlock Text="{Binding MenuGlyph}" FontFamily="{StaticResource Icons}" FontSize="30" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding MenuText}" FontSize="30" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+      </Border>
+
+      <!-- Keyboard for the host: each key press is typed on the host -->
+      <Border Visibility="{Binding KeyboardOpen, Converter={StaticResource Vis}}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+              Margin="0,0,0,70" CornerRadius="44" Background="{DynamicResource BarPanel}" BorderBrush="{DynamicResource AccentBorder}" BorderThickness="2" Padding="44,32,36,24"
+              Opacity="{Binding KeyOpacity}">
+        <Border.LayoutTransform><ScaleTransform ScaleX="{Binding KeyScale}" ScaleY="{Binding KeyScale}"/></Border.LayoutTransform>
+        <StackPanel>
+          <Grid Margin="0,0,0,22">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE765;" FontFamily="{StaticResource Icons}" FontSize="36" Foreground="{DynamicResource PillLight}" VerticalAlignment="Center"/>
+              <TextBlock Text="Keyboard on the host" FontSize="36" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Note}" FontSize="26" FontWeight="SemiBold" Foreground="#FFB3C2" VerticalAlignment="Center" Margin="0,0,24,0"/>
+              <!-- Close on Enter is on: Enter closes the bar and returns to the stream -->
+              <Border Visibility="{Binding Keys.CloseOnEnter, Converter={StaticResource Vis}}" CornerRadius="24" Padding="20,6" Background="{DynamicResource PillLightFade}"
+                      BorderBrush="#F4F3FF" BorderThickness="3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" FontSize="24" VerticalAlignment="Center"/>
+                  <TextBlock Text="Close on Enter" FontSize="26" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Keys.Rows}" ItemTemplate="{StaticResource HostKeyRow}"/>
+          <TextBlock FontSize="23" Foreground="#A9A6C8" Margin="0,6,0,0" o:LegendText.Source="{}{A} types the key on the host. Shift, Ctrl and Alt clear after one key, Caps stays on. {B} goes back to the bar."/>
+        </StackPanel>
+      </Border>
+
+      <!-- Options popup of Keyboard -->
+      <Grid Visibility="{Binding OptionsOpen, Converter={StaticResource Vis}}">
+        <Rectangle Fill="#99060510"/>
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Width="760" CornerRadius="44" Background="{DynamicResource BarPanel}"
+                BorderBrush="{DynamicResource AccentBorder}" BorderThickness="2" Padding="44,40,44,30">
+          <StackPanel>
+            <TextBlock Text="{Binding OptionsTitle}" FontSize="44" FontWeight="SemiBold"/>
+            <TextBlock FontSize="23" Foreground="#A9A6C8" Margin="0,8,0,26" o:LegendText.Source="Left and right change the value. {B} goes back."/>
+            <ItemsControl ItemsSource="{Binding OptionRows}" ItemTemplate="{StaticResource OptionRow}"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Power popup -->
+      <Grid Visibility="{Binding PowerOpen, Converter={StaticResource Vis}}">
+        <Rectangle Fill="#99060510"/>
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Width="760" CornerRadius="44" Background="{DynamicResource BarPanel}"
+                BorderBrush="{DynamicResource AccentBorder}" BorderThickness="2" Padding="44,40,44,30">
+          <StackPanel>
+            <TextBlock Text="Power" FontSize="44" FontWeight="SemiBold" Margin="0,0,0,26"/>
+            <ItemsControl ItemsSource="{Binding PowerItems}" ItemTemplate="{StaticResource PowerRow}"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </Viewbox>
+</Window>

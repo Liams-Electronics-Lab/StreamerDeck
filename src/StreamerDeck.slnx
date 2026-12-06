@@ -1,0 +1,4 @@
+﻿<Solution>
+  <Project Path="StreamerDeck.App/StreamerDeck.App.csproj" />
+  <Project Path="StreamerDeck.Core/StreamerDeck.Core.csproj" />
+</Solution>
